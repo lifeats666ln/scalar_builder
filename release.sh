@@ -38,6 +38,11 @@ if [ -n "$since" ]; then
 	heading="### Changes since [${since:0:12}]($repo/commit/$since)"
 	shortlog=$(kernel_git shortlog --no-merges "$since..$head")
 	stat=$(kernel_git diff --shortstat "$since" "$head")
+	# GitHub rejects release bodies over 125000 chars
+	if [ ${#shortlog} -gt 100000 ]; then
+		shortlog="$(printf %s "$shortlog" | head -c 100000 | sed '$d')
+... truncated, $(kernel_git rev-list --count --no-merges "$since..$head") commits in total"
+	fi
 else
 	heading="### Last 10 commits"
 	shortlog=$(kernel_git shortlog --no-merges --max-count=10 "$head")
