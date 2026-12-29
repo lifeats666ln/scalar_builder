@@ -215,10 +215,12 @@ cp config.env.example config.env
 
 ## GitHub Actions
 
-Manual run (`workflow_dispatch`) with `codename`, `lto`, `branch`
-(`android12-5.10-staging` or `android12-5.10`) and `other_branch`, which
-overrides `branch`. A first step checks the branch with `git ls-remote` and
-fails at once if it is missing. With the `SUSFS_DEPLOY_KEY` secret, a read
+Manual run (`workflow_dispatch`) with `codename`, `lto` and
+`branch`: a name, a comma list, a glob such as `android12-5.10*-staging`, or
+`all`. `plan-branches.sh` expands it against the heads that exist in the kernel
+repository, starts one job per branch and fails with the list of branches if
+nothing matches. `codename` may be a comma list in the same order, the last
+name covers the remaining branches. With the `SUSFS_DEPLOY_KEY` secret, a read
 only deploy key of the private `lifeats666ln/scalar-patch`, its patches are
 checked out and SUSFS is built too; its zip goes to Telegram only, never to
 the artifacts. Runs on `ubuntu-24.04`. The

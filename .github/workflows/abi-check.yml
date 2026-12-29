@@ -4,24 +4,16 @@ on:
   workflow_dispatch:
     inputs:
       codename:
-        description: Codename, 1-14 characters (android12-5.10-staging)
+        description: Codename, 1-14 characters, or a comma list in branch order
         required: true
-      codename_perf:
-        description: Codename for android12-5.10-perf-staging, only used by both-staging
-        required: false
       lto:
         description: Link time optimization mode
         type: choice
         options: [thin, full]
         default: thin
       branch:
-        description: Kernel branch
-        type: choice
-        options: [android12-5.10-staging, android12-5.10-perf-staging, both-staging, android12-5.10]
+        description: Branch name, comma list, glob or all
         default: android12-5.10-staging
-      other_branch:
-        description: Any other branch, overrides the choice above
-        required: false
       notify:
         description: Telegram notification (opt-in)
         type: choice
@@ -37,18 +29,15 @@ jobs:
     outputs:
       branches: ${{ steps.pick.outputs.branches }}
     steps:
+      - uses: actions/checkout@v4
+
       - id: pick
         env:
           BRANCH: ${{ inputs.branch }}
-          OTHER: ${{ inputs.other_branch }}
-          NAME: ${{ inputs.codename }}
-          NAME_PERF: ${{ inputs.codename_perf }}
+          CODENAME: ${{ inputs.codename }}
         run: |
-          if [ -n "$OTHER" ]; then list='[{"branch":"'$OTHER'","codename":"'$NAME'"}]'
-          elif [ "$BRANCH" = both-staging ]; then
-            list='[{"branch":"android12-5.10-staging","codename":"'$NAME'"},{"branch":"android12-5.10-perf-staging","codename":"'${NAME_PERF:-$NAME}'"}]'
-          else list='[{"branch":"'$BRANCH'","codename":"'$NAME'"}]'; fi
-          echo "branches=$list" >> "$GITHUB_OUTPUT"
+          list=$(./plan-branches.sh)
+          echo "branches=$list" | tee -a "$GITHUB_OUTPUT"
 
   abi:
     needs: plan
